@@ -1,0 +1,27 @@
+calendar: "UTC"
+target_asset: "BTC-USD"
+sources:
+  - name: btc_ohlcv
+    path: data/raw/btc_ohlcv.csv
+    frequency: D
+    method: forward_fill
+    required: true
+  - name: fear_and_greed
+    path: data/raw/fear_and_greed.csv
+    frequency: D
+    method: forward_fill
+    required: false
+  - name: fred_rates
+    path: data/raw/fred_rates.csv
+    frequency: D
+    method: forward_fill
+    required: false
+  - name: nvt_ratio
+    path: data/raw/nvt_ratio.csv
+    frequency: D
+    method: forward_fill
+    required: false
+output:
+  master_path: data/interim/master_daily.csv
+  align_how: "outer"
+  fill_method: "ffill"

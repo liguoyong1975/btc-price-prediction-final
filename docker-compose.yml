@@ -1,0 +1,8 @@
+services:
+  btc-pred:
+    build: .
+    container_name: btc-price-prediction
+    volumes:
+      - ./data:/app/data
+      - ./results:/app/results
+    command: /app/run.sh
