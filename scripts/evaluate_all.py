@@ -10,7 +10,11 @@ def eval_short():
     if not fc_p.exists() or not real_p.exists():
         return
     fc = pd.read_csv(fc_p, parse_dates=[0], index_col=0)
-    real = pd.read_csv(real_p, parse_dates=["date"]).set_index("date")
+    try:
+        real = pd.read_csv(real_p, parse_dates=["date"]).set_index("date")
+    except ValueError:
+        real = pd.read_csv(real_p, index_col=0, parse_dates=True)
+        real.index.name = "date"
     df = fc.join(real[["close"]], how="inner").rename(columns={"close":"real_close","forecast_close":"pred_close"})
     df["abs_err"] = (df["pred_close"] - df["real_close"]).abs()
     df["pct_err"] = (df["pred_close"] - df["real_close"]) / df["real_close"] * 100
@@ -26,7 +30,11 @@ def eval_mid():
     if not fc_p.exists() or not real_p.exists():
         return
     fc = pd.read_csv(fc_p, parse_dates=[0], index_col=0)
-    real = pd.read_csv(real_p, parse_dates=["date"]).set_index("date")
+    try:
+        real = pd.read_csv(real_p, parse_dates=["date"]).set_index("date")
+    except ValueError:
+        real = pd.read_csv(real_p, index_col=0, parse_dates=True)
+        real.index.name = "date"
     df = fc.join(real[["close"]], how="inner").rename(columns={"close":"real_close"})
     df["abs_err"] = (df["mean"] - df["real_close"]).abs()
     df["pct_err"] = (df["mean"] - df["real_close"]) / df["real_close"] * 100

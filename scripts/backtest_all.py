@@ -7,7 +7,11 @@ def backtest_short():
     if not p.exists() or not real_p.exists():
         return
     fc = pd.read_csv(p, parse_dates=[0], index_col=0)
-    real = pd.read_csv(real_p, parse_dates=["date"]).set_index("date")
+    try:
+        real = pd.read_csv(real_p, parse_dates=["date"]).set_index("date")
+    except ValueError:
+        real = pd.read_csv(real_p, index_col=0, parse_dates=True)
+        real.index.name = "date"
     df = fc.join(real[["close"]], how="left").rename(columns={"close":"real_close"})
     df["ret"] = df["forecast_close"].pct_change().fillna(0)
     df["signal"] = (df["ret"] > 0).astype(int)

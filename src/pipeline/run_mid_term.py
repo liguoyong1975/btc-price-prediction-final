@@ -3,7 +3,12 @@ from pathlib import Path
 from src.models.bsts_model import fit_bsts, forecast_bsts
 
 def main():
-    df = pd.read_csv("data/interim/master_daily.csv", parse_dates=["date"]).set_index("date")
+    # support CSVs where date is either a named column or the first (index) column
+    try:
+        df = pd.read_csv("data/interim/master_daily.csv", parse_dates=["date"]).set_index("date")
+    except ValueError:
+        df = pd.read_csv("data/interim/master_daily.csv", index_col=0, parse_dates=True)
+        df.index.name = "date"
     vol = df["vol_7d"].fillna(df["vol_7d"].median())
     q = vol.quantile([0.33, 0.66]).values
     def tag(v):

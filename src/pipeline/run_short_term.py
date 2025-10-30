@@ -3,7 +3,13 @@ from statsmodels.tsa.arima.model import ARIMA
 from pathlib import Path
 
 def main():
-    df = pd.read_csv("data/interim/master_daily.csv", parse_dates=["date"]).set_index("date")
+    # master_daily.csv may either have a 'date' column or use the first column as the date index
+    try:
+        df = pd.read_csv("data/interim/master_daily.csv", parse_dates=["date"]).set_index("date")
+    except ValueError:
+        # fallback: first column is the date index (no header for date)
+        df = pd.read_csv("data/interim/master_daily.csv", index_col=0, parse_dates=True)
+        df.index.name = "date"
     y = df["close"]
     model = ARIMA(y, order=(2,0,2))
     res = model.fit()
